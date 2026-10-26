@@ -1,8 +1,10 @@
-# Core AI Mac Assistant: Plan
+# MacPocketKnife: Plan
 
-A native macOS menu bar app that watches for situations where the user is likely to make a mistake and warns them. The first feature is protecting the battery from a forgotten `caffeinate`.
+MacPocketKnife is a personal pocket multi-tool for the Mac menu bar. Its first tool is a battery guard for forgotten `caffeinate` processes and other sleep blockers.
 
-Working name: *Core AI Mac Assistant*. The public name is still undecided.
+## Tools
+
+New tools will be added as separate modules. This rename does not restructure the existing code.
 
 ## Problem
 
@@ -37,6 +39,17 @@ Swift package, menu bar app (same style as `macsh`). Modules are kept small and 
 | `Settings` / `Secrets` | Preferences on disk; secrets in the Keychain. |
 
 `Policy` has no side effects, so the rules below are covered by unit tests.
+
+### AssistantEngine
+
+`AssistantEngine` runs on the main actor and evaluates power changes and periodic
+10-second assertion snapshots. It classifies ownership and origin, applies the
+stateful policy, executes guarded process termination or releases its own assertion,
+and schedules battery alerts for the remaining blockers. Settings are read on every
+evaluation without resetting detection, retry history, or alert cadence. Protocols
+isolate clocks, ticks, providers, signals, and notification channels for deterministic
+tests. Local and optional Telegram delivery fan out independently; the app target
+only constructs adapters and presents engine and controller state in the menu.
 
 ## Caffeinate rules
 
@@ -88,7 +101,7 @@ Alerts stop as soon as the charger is connected or the blocking assertion is gon
 ## Distribution and license
 
 - Apache-2.0 (`LICENSE`, `NOTICE`, source headers).
-- Signed and notarized builds published on GitHub Releases. Homebrew cask is a possible follow-up.
+- Ad-hoc signed DMGs, not notarized, published on GitHub Releases. Homebrew cask is a possible follow-up.
 
 ## Working method
 
@@ -96,5 +109,4 @@ Coding tasks are delegated to the Codex CLI as much as possible to save tokens; 
 
 ## Open questions
 
-- Public project name.
-- How to detect "started from a console" reliably across terminals (parent chain heuristics vs. controlling TTY).
+- How to keep the "started from a console" detection reliable across terminals as new terminal apps appear (the current rule combines the parent chain with a controlling TTY; see `ProcessClassifier`).
